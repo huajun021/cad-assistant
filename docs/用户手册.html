@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>CAD智能助手 用户手册 v0.1.0</title>
+<style>
+  body { font-family: "Microsoft YaHei", "SimSun", Arial, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 20px 60px; line-height: 1.7; color: #222; }
+  h1 { border-bottom: 3px solid #2f5597; padding-bottom: 8px; }
+  h2 { margin-top: 34px; border-left: 5px solid #2f5597; padding-left: 10px; color: #1f3864; }
+  h3 { color: #2f5597; margin-top: 22px; }
+  code, pre { background: #f4f6f9; border-radius: 4px; font-family: Consolas, "Courier New", monospace; }
+  code { padding: 1px 5px; }
+  pre { padding: 10px 12px; overflow-x: auto; border: 1px solid #dde3ec; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #c9d2df; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #dfe7f3; }
+  .note { background: #fff8e1; border-left: 4px solid #e6a700; padding: 8px 12px; margin: 12px 0; }
+  .warn { background: #fdecea; border-left: 4px solid #d9534f; padding: 8px 12px; margin: 12px 0; }
+  .muted { color: #666; }
+</style>
+</head>
+<body>
+<h1>CAD智能助手 用户手册</h1>
+<p class="muted">版本 0.1.0 · 适用宿主：Autodesk AutoCAD 2025 / 2026 (Win64) · 专业：安装（桥架 / 通风空调 / 给排水 / 电气）</p>
+
+<h2>1. 产品概述</h2>
+<p>CAD智能助手是运行在 AutoCAD 内的安装专业算量插件，直接读取天正 T30 原生对象（TCH_*）以及 t3 导出图（对象已炸开为普通 CAD 图元），按 GB 50856 等口径自动汇总工程量，并提供：</p>
+<ul>
+  <li>桥架、风管、给排水、电气四个专业的算量命令；</li>
+  <li>每个结果行的源对象句柄证据链，可在图中一键定位；</li>
+  <li>人工改判（保存在 DWG 内，重算仍生效）与改判原因记录；</li>
+  <li>映射规则配置（系统名、管材/连接方式、阀门/设备名称、桥架型式、风管保温厚度）；</li>
+  <li>结果面板（PaletteSet）与 Ribbon 选项卡；</li>
+  <li>导出纯标准库生成的 Excel 工作簿（汇总 / 证据 / 说明 三表）与 CSV/JSON。</li>
+</ul>
+<div class="note">本品只做算量，不导出清单计价软件（如 GBQ7/GCCP7）工程文件；成果以 CSV/JSON/Excel 形式交付，可再导入计价软件或手工套价。</div>
+
+<h2>2. 环境要求</h2>
+<table>
+  <tr><th>项目</th><th>要求</th></tr>
+  <tr><td>操作系统</td><td>Windows 64 位（Win10/11）</td></tr>
+  <tr><td>AutoCAD</td><td>AutoCAD 2025 或 2026（R25.1–R26.0）。天正原生对象场景需配合天正 T30；纯 t3 炸开图无需天正也可识别（按图层/图块）</td></tr>
+  <tr><td>Python</td><td>Python 3.8 及以上，命令 <code>python</code> 已加入系统 PATH。仅用标准库，无需 pip 安装任何依赖</td></tr>
+  <tr><td>磁盘/权限</td><td>默认安装到 <code>D:\CadAssistant\CadAssistant.bundle</code>（D 盘不存在时回退到 <code>%APPDATA%\Autodesk\ApplicationPlugins</code>），无需管理员权限</td></tr>
+</table>
+
+<h2>3. 安装、升级与卸载</h2>
+<h3>3.1 安装（推荐：桌面安装程序）</h3>
+<ol>
+  <li>双击运行 <code>CadAssistant-Setup-0.1.0.exe</code>（单文件桌面安装程序，Win10/11 自带 .NET Framework 4.x 即可运行，无需额外依赖）。</li>
+  <li>程序自动检测并显示：
+    <ul>
+      <li><b>AutoCAD</b>：是否检测到受支持的 R25.1 / R26.0（AutoCAD 2025/2026）；</li>
+      <li><b>Python</b>：是否检测到可用的 <code>python</code> 命令（算量服务需要 Python 3.8+）；</li>
+      <li><b>安装状态</b>：未安装 / 已安装版本。</li>
+    </ul>
+  </li>
+  <li>安装目录默认 <code>D:\CadAssistant\CadAssistant.bundle</code>（D 盘不存在时回退到 <code>%APPDATA%\Autodesk\ApplicationPlugins\CadAssistant.bundle</code>），可点击「浏览...」修改父目录。安装程序会在 <code>%APPDATA%\Autodesk\ApplicationPlugins\CadAssistant.bundle</code> 自动建立一个目录联接（junction）指向实际安装目录，AutoCAD 从该固定位置自动加载插件。</li>
+  <li>可选勾选「创建开始菜单快捷方式（使用手册 / 卸载）」。</li>
+  <li>点击 <b>「安装」</b>（已安装时按钮为「更新 / 重装」）。安装前请先关闭 AutoCAD；若检测到 AutoCAD 正在运行会提示先关闭。</li>
+  <li>安装完成后重新启动 AutoCAD。插件通过 ApplicationPackage（<code>PackageContents.xml</code>，<code>LoadOnAutoCADStartup=True</code>）自动加载，无需手工 NETLOAD。命令行提示：<code>[CAD智能助手] 已加载。算量命令: ...</code>，Ribbon 出现「CAD智能助手」选项卡。</li>
+</ol>
+<p>安装程序同时会：把卸载程序复制到 <code>%LOCALAPPDATA%\CadAssistant\CadAssistantSetup.exe</code>、登记到 Windows「设置 → 应用 → 已安装的应用」（HKCU Uninstall）；安装后的窗口可点击「打开用户手册」「打开安装目录」。</p>
+<div class="note">若启动时出现「安全加载」询问，选择「加载一次」即可；也可在 AutoCAD 中用 <code>SECURELOAD</code> 设为 0（不推荐长期关闭）或在「受信任的位置」加入 <code>%APPDATA%\Autodesk\ApplicationPlugins</code>。</div>
+
+<h3>3.2 静默安装 / 批量部署（命令行）</h3>
+<pre>CadAssistant-Setup-0.1.0.exe --silent
+CadAssistant-Setup-0.1.0.exe --silent --target "D:\Tools\CadAssistant.bundle" --no-shortcut
+CadAssistant-Setup-0.1.0.exe --uninstall --silent</pre>
+<p>参数：<code>--silent</code> 无界面；<code>--target &lt;目录&gt;</code> 指定安装目录；<code>--no-shortcut</code> 不创建开始菜单快捷方式；<code>--uninstall</code> 卸载（可加 <code>--silent</code>）。返回码 0 成功、1 失败、2 检测到 AutoCAD 正在运行。</p>
+
+<h3>3.3 备选方式（脚本安装）</h3>
+<p>解压发布包 <code>CadAssistant-0.1.0.zip</code> 到任意目录，在解压目录运行：</p>
+<pre>powershell -ExecutionPolicy Bypass -File scripts\install.ps1</pre>
+<p>脚本默认把 <code>CadAssistant.bundle</code> 安装到 <code>D:\CadAssistant\CadAssistant.bundle</code>（D 盘不存在时回退到 <code>%APPDATA%\Autodesk\ApplicationPlugins\CadAssistant.bundle</code>），同样通过目录联接实现自动加载，并检查 <code>python</code> 是否可用；其余与桌面安装程序一致。</p>
+
+<h3>3.4 升级</h3>
+<p>关闭 AutoCAD，运行新版本安装程序（或 <code>--silent</code>）点击「更新 / 重装」覆盖安装，再启动 AutoCAD。</p>
+
+<h3>3.5 卸载</h3>
+<ul>
+  <li>开始菜单 →「CAD智能助手」→「卸载 CAD智能助手」；</li>
+  <li>或 Windows 设置 → 应用 → 已安装的应用 → CAD智能助手 → 卸载；</li>
+  <li>或再次运行安装程序点击「卸载」；</li>
+  <li>或运行 <code>CadAssistant-Setup-0.1.0.exe --uninstall --silent</code>；脚本安装的则运行 <code>powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1</code>。</li>
+</ul>
+<p>卸载会移除插件目录、自动加载目录联接、开始菜单快捷方式与卸载登记，不影响图纸内的 <code>CADZNS</code> 算量/改判数据。卸载前请先关闭 AutoCAD。</p>
+
+<h2>4. 快速开始</h2>
+<ol>
+  <li>打开算量图纸（建议先保存一次，成果文件默认写在 DWG 同目录）。</li>
+  <li>在命令行输入对应命令，或在 Ribbon「CAD智能助手」→「算量」面板点击按钮：
+    <ul>
+      <li><code>CADZNS_TRAY</code> 桥架算量</li>
+      <li><code>CADZNS_DUCT</code> 风管算量</li>
+      <li><code>CADZNS_PLUMB</code> 给排水算量（自动识别天正原生物件；t3 炸开图走图层/文字识别）</li>
+      <li><code>CADZNS_ELEC</code> 电气算量</li>
+    </ul>
+  </li>
+  <li>等待命令行输出汇总行与备注，同时生成 <code>&lt;图名&gt;_&lt;专业&gt;工程量.csv</code> / <code>.json</code>，结果面板自动刷新。</li>
+  <li>按需执行 <code>CADZNS_PANEL</code> 查看结果面板、<code>CADZNS_EVIDENCE</code> 核对/定位源对象、<code>CADZNS_OVERRIDE</code> 人工改判、<code>CADZNS_EXPORT</code> 导出 Excel。</li>
+</ol>
+<div class="note">所有专业只统计<b>模型空间</b>图元；最多保留三位小数，四舍五入。损耗不计，措施项目不做。</div>
+
+<h2>5. 命令参考</h2>
+<table>
+  <tr><th>命令</th><th>作用</th><th>说明</th></tr>
+  <tr><td><code>CADZNS_TRAY</code></td><td>桥架算量</td><td>读取天正桥架/弯通/三通/四通对象，按国标型式与规格汇总长度(m)，并单列盖板/隔板。</td></tr>
+  <tr><td><code>CADZNS_DUCT</code></td><td>风管算量</td><td>读取天正风管直段、弯头、三通、四通、变径，按展开面积(m²)汇总；设备/风口按数量计。</td></tr>
+  <tr><td><code>CADZNS_PLUMB</code></td><td>给排水算量</td><td>优先读取天正给排水管道/管件/阀门/设备原生对象；t3 导出图按图层、文字标注与图块识别。</td></tr>
+  <tr><td><code>CADZNS_ELEC</code></td><td>电气算量</td><td>按图层/图块识别配线、设备、防雷接地、避雷带支架、配电箱柜（按编号去重）、配管（邻近文字管径）。</td></tr>
+  <tr><td><code>CADZNS_PANEL</code></td><td>结果面板</td><td>打开 PaletteSet 面板：信息栏、快捷按钮、结果表格（序号/名称/规格/单位/数量/原计算值/依据条数/明细/改判原因）。</td></tr>
+  <tr><td><code>CADZNS_OVERRIDE</code></td><td>人工改判</td><td>选择行号→输入新数量→输入改判原因（可空）。新数量直接回车 = 取消该行改判。</td></tr>
+  <tr><td><code>CADZNS_EVIDENCE</code></td><td>证据定位</td><td>输入行号后列出该行依据的源对象句柄，并在图中选中对应图元。</td></tr>
+  <tr><td><code>CADZNS_INSUL</code></td><td>风管保温厚度录入</td><td>按系统/规格录入保温厚度(mm)，保存到配置并记忆；下次风管算量输出保温面积。厚度填 0 = 删除规则。</td></tr>
+  <tr><td><code>CADZNS_MAP</code></td><td>映射规则配置</td><td>数字菜单编辑 6 个配置段，匹配支持 <code>*</code> <code>?</code> 通配符，按列表顺序首个命中生效。</td></tr>
+  <tr><td><code>CADZNS_CONFIG</code></td><td>配置查看</td><td>列出全部映射配置段与规则条数，可选择用记事本打开 mapping.json 手工编辑。</td></tr>
+  <tr><td><code>CADZNS_EXPORT</code></td><td>导出 Excel</td><td>把最近一次算量（含改判）导出为 <code>&lt;图名&gt;_&lt;专业&gt;工程量.xlsx</code>，含 汇总/证据/说明 三个工作表。</td></tr>
+  <tr><td><code>CADZNS_HELP</code></td><td>帮助</td><td>在命令行打印命令速查与本手册路径，可选择用默认浏览器打开本手册。</td></tr>
+</table>
+<p>Ribbon 选项卡「CAD智能助手」包含两个面板：<b>算量</b>（桥架/风管/给排水/电气算量）与<b>结果与配置</b>（结果面板/人工改判/证据定位/保温厚度/映射规则/配置查看/导出Excel/帮助）。结果面板（<code>CADZNS_PANEL</code>）内也有快捷按钮：刷新、四个专业算量、人工改判、恢复改判、证据定位、保温厚度、映射规则、配置查看、导出Excel、帮助。</p>
+
+<h2>6. 算量口径说明</h2>
+<h3>6.1 桥架</h3>
+<ul>
+  <li>GB50856：桥架按设计图示尺寸以长度计算(m)，不扣除弯通、三通、四通所占长度。</li>
+  <li>型式按字段分组优先：根据天正对象的 Style/Type 字段映射到国标型式（槽式桥架 / 托盘式桥架 / 梯式桥架），明确文字标注才覆盖字段；未识别时按通配规则 <code>tray_style_names</code> 配置。</li>
+  <li>盖板：仅统计设置盖板(CoverOn=是)的桥架段长度；隔板：仅统计设置隔板(SHELFL/SHELFBTW&gt;0)的桥架段长度，均按实际布置长度单列。</li>
+  <li>桥架支吊架本期不统计（不出量）。</li>
+</ul>
+<h3>6.2 通风空调（风管）</h3>
+<ul>
+  <li>GB50856：风管按设计图示内径尺寸以展开面积计算(m²)，不扣除检查孔、测定孔、送风口、吸风口所占面积，长度按中心线计。</li>
+  <li>直段：2×(宽+高)×中心线长；弯头：2×(宽+高)×中心线弧长（弧长=π/2×R21×宽）；三通/四通：各臂中心线长×该臂周长；变径：大端周长×中心线长（计入大管径分组）。</li>
+  <li>法兰、加固框、支吊架并入定额，不单独出量。</li>
+  <li>风管保温：按风管展开面积(m²)×保温厚度；<b>厚度需用户录入并记忆</b>，未录入时只在备注提示、不输出保温量。用 <code>CADZNS_INSUL</code> 或 <code>CADZNS_MAP</code> 第 6 项配置 <code>duct_insulation</code>（按系统/规格/材质）。</li>
+  <li>风口/风阀/设备（TCH_DBHEQUIPMENT）按类别/规格计数。</li>
+</ul>
+<h3>6.3 给排水</h3>
+<ul>
+  <li>天正原生：管道按中心线长度以延长米计算(m)，不扣除阀门、管件及附件所占长度（长度取天正管道 Length，含立管三维长度）；管件为节点对象，按系统×类型计数；阀门、设备按数量计数。</li>
+  <li>管道分档口径：材质 / 公称直径 DN / 连接方式。材质与连接方式来自系统/管径类型/图层规则 <code>pipe_material</code>（如给水→PP-R给水管+热熔连接），未配置时标为泛称并在备注提示。</li>
+  <li>t3 导出图（对象炸开）：按 <code>WP_*</code> 等管线图层、DN 文字标注匹配管径、图块识别阀门/设备；系统代号可在 <code>system_names</code> 中配置显示名。</li>
+  <li>不扣阀门/检查孔等附件长度；损耗不计。</li>
+</ul>
+<h3>6.4 电气</h3>
+<ul>
+  <li>配线：<code>WIRE-&lt;系统&gt;</code> 或含「导线」图层的曲线，按系统汇总单线长度(m)。</li>
+  <li>设备：<code>EQUIP-*</code> 图层图块，按块属性/ATTDEF（tag <code>A</code>）设备名称分组计数(个)，无属性名时用图块名。</li>
+  <li>防雷接地：图层含 避雷/防雷/接闪/接地/等电位/LEB/MEB 的曲线，按图层命名（接闪带(避雷带) / 接地母线 / 等电位联结）汇总长度(m)。</li>
+  <li>支架：<code>LWIRE</code> 或防雷接地层上无属性(ATTDEF)、实体数 1–4 的简单图块计数；同图存在防雷接地图元时命名为「避雷带支架」，否则为「电气支架」。</li>
+  <li>配电箱/柜：图层含 配电箱/配电柜/照明箱/动力箱/控制箱/电表箱/端子箱/箱柜/CABINET 等图块，按属性编号（NAME/编号/NO/CODE 等）去重后计数(台)，合并平剖面重复插入。</li>
+  <li>配管：图层含 配管/穿线管/电线管/电气导管/CONDUIT/ELEC-PIPE 等曲线，取曲线中点 5m 范围内最近文字标注中形如 <code>SC20 / JDG25 / KBG20 / PC32 / PVC25 / RC / MT / FPC / CPVC</code> 的管径分组汇总长度(m)；找不到标注时归入「未注管径」并在备注提示。</li>
+  <li class="warn">已知限制：暂未实现电气回路归属（导线→回路编号）、末端设备→配电箱归属、照明/动力平面图的实机配管管径验证（样本库暂无典型配管图）。</li>
+</ul>
+
+<h2>7. 人工改判与证据链</h2>
+<ul>
+  <li>运行任一算量命令后，结果保存在当前 DWG 的命名对象字典 <code>CADZNS</code>（XRecord <code>RESULT</code>）以及同目录伴随文件 <code>&lt;图名&gt;_&lt;专业&gt;工程量.json</code> 中；每个源对象句柄写入 RegApp <code>CADZNS</code> 的 XData 标记（1000 专业 + 1000 时间戳）。</li>
+  <li><code>CADZNS_OVERRIDE</code>：输入行号 → 新数量 → 改判原因。改判值保存在 XRecord <code>OVERRIDES</code>（键为 专业␟名称␟规格␟单位），重算同一图纸会自动重新应用，原计算值保留在「原计算值」列。输入空数量可取消改判。</li>
+  <li><code>CADZNS_EVIDENCE</code>：按行号选中该行所有源对象，便于核对。</li>
+  <li>CSV 第 9 列「人工改判」显示改判原因。</li>
+</ul>
+
+<h2>8. 映射配置（mapping.json）</h2>
+<p>配置文件位置：<code>CadAssistant.bundle\Contents\service\cadzns_service\config\mapping.json</code>。规则按列表顺序<b>首个命中生效</b>，字段支持 <code>*</code>（任意字符）与 <code>?</code>（单字符）通配；标注/字段/块提示优先，映射只填空缺或泛称；规则加 <code>"override": true</code> 可强制覆盖已有非泛称名称。</p>
+<table>
+  <tr><th>#</th><th>配置段</th><th>用途</th><th>示例</th></tr>
+  <tr><td>1</td><td><code>system_names</code></td><td>给排水系统代号→显示名</td><td>code=<code>DW</code> → name=<code>中水</code></td></tr>
+  <tr><td>2</td><td><code>pipe_material</code></td><td>按 系统/dnType/图层 配 材质+连接方式</td><td>system=<code>给水*</code> → material=<code>PP-R给水管</code>, join=<code>热熔连接</code></td></tr>
+  <tr><td>3</td><td><code>valve_names</code></td><td>图块/图层→阀门名称</td><td>block=<code>$VA005_*</code> → name=<code>闸阀</code></td></tr>
+  <tr><td>4</td><td><code>equipment_names</code></td><td>图块/图层→设备名称(可带规格/单位/覆盖)</td><td>block=<code>EQ_*</code> → name, spec, unit</td></tr>
+  <tr><td>5</td><td><code>tray_style_names</code></td><td>桥架 Style/Type→国标型式</td><td>style=<code>盘式桥架</code> → name=<code>托盘式桥架</code></td></tr>
+  <tr><td>6</td><td><code>duct_insulation</code></td><td>风管系统/规格/材质→保温厚度(mm)</td><td>system=<code>新风系统</code>, spec=<code>500×200</code> → thickness=30</td></tr>
+</table>
+<p>录入方式：<code>CADZNS_MAP</code> 按提示选择 1–6 配置段逐字段录入（值留空=删除该精确规则）；或 <code>CADZNS_CONFIG</code> 查看后选择用记事本直接编辑 JSON，保存后下次算量生效。</p>
+
+<h2>9. 成果文件与导出</h2>
+<h3>9.1 自动生成的伴随文件（DWG 同目录）</h3>
+<ul>
+  <li><code>&lt;图名&gt;_&lt;专业&gt;工程量.csv</code>：9 列（序号/名称/规格/单位/数量/计算口径/依据条数/明细/人工改判），UTF-8。</li>
+  <li><code>&lt;图名&gt;_&lt;专业&gt;工程量.json</code>：rows/notes/handles/改判信息完整结构。</li>
+  <li>专业后缀：桥架工程量 / 通风工程量 / 给排水工程量 / 电气工程量。</li>
+</ul>
+<h3>9.2 Excel 导出（CADZNS_EXPORT）</h3>
+<p>输出 <code>&lt;图名&gt;_&lt;专业&gt;工程量.xlsx</code>，纯标准库生成（不依赖 Excel/openpyxl）。包含三个工作表：</p>
+<table>
+  <tr><th>工作表</th><th>内容</th></tr>
+  <tr><td>汇总</td><td>序号/名称/规格/单位/数量/计算口径/依据条数/明细/人工改判/原计算值/改判原因；表头加粗蓝底，冻结首行首列(B2)。</td></tr>
+  <tr><td>证据</td><td>序号/名称/规格/源对象句柄/数量，每个源对象句柄一行，可回到 CAD 中用句柄定位。</td></tr>
+  <tr><td>说明</td><td>图纸、专业、算量时间、导出时间、结果行数、证据条数、人工改判行数、导出文件、算量备注。</td></tr>
+</table>
+<div class="note">Excel 单元格中的数字以数值写入（可直接求和），文本中的非法控制字符会自动清理。</div>
+
+<h2>10. 常见问题（FAQ）</h2>
+<h3>Q1：启动后命令不存在 / 提示未知命令？</h3>
+<p>确认已运行安装程序或 install.ps1 并<b>重启</b> AutoCAD；检查 <code>D:\CadAssistant\CadAssistant.bundle\PackageContents.xml</code> 是否存在；确认 <code>%APPDATA%\Autodesk\ApplicationPlugins\CadAssistant.bundle</code> 是有效的目录联接；确认 AutoCAD 为 2025/2026（R25.1–R26.0）。</p>
+<h3>Q2：提示「无法启动 python 进程」或算量失败？</h3>
+<p>在命令行执行 <code>python --version</code>，确认是 Python 3.8+ 且已加入 PATH；修正后重启 AutoCAD。插件只使用 Python 标准库，无需安装第三方包。</p>
+<h3>Q3：为什么运行算量没有识别到任何对象？</h3>
+<p>检查图层/对象是否在模型空间（布局空间不统计）；确认图层命名符合约定（桥架/风管/给排水 TCH_* 原生对象；电气 <code>WIRE-*</code>/<code>EQUIP-*</code>/配管图层等）；给排水 t3 图需含 <code>WP_*</code> 管线图层与 DN 标注。</p>
+<h3>Q4：风管保温为什么不显示数量？</h3>
+<p>按口径保温厚度由用户录入并记忆，未录入时只提示不出量。运行 <code>CADZNS_INSUL</code> 录入厚度（或 <code>CADZNS_MAP</code> 选 6）后重跑 <code>CADZNS_DUCT</code>。</p>
+<h3>Q5：配管里出现「未注管径」？</h3>
+<p>曲线中点 5m 范围内没有找到 SC/JDG/KBG/PC/PVC 等带数字的管径文字标注。请在图中补充标注或检查图层是否为配管图层。</p>
+<h3>Q6：人工改判会丢吗？换电脑打开呢？</h3>
+<p>改判值保存在 DWG 的命名对象字典 <code>CADZNS</code> 中，随图纸保存/传递；重算自动应用。取消改判用 <code>CADZNS_OVERRIDE</code> 输入空数量。</p>
+<h3>Q7：Excel 导出在哪里？如何定位源对象证据？</h3>
+<p>导出的 xlsx 默认与 DWG 同目录（同 CSV 前缀）；证据表列出每行源对象句柄，在 CAD 中可用句柄选择或配合 <code>CADZNS_EVIDENCE</code> 定位。</p>
+<h3>Q8：支持中望 CAD / 其他版本 / 2027 吗？</h3>
+<p>当前仅支持 AutoCAD 2025/2026（Win64）。其他宿主暂不支持。</p>
+<h3>Q9：电气算量目前包含哪些/不包含哪些？</h3>
+<p>包含配线、设备、防雷接地、避雷带支架、配电箱柜（按编号去重）、配管（邻近标注管径）。回路归属与设备→配电箱归属尚未实现；典型照明/动力配管图尚未在样本上实机验证。</p>
+
+<h2>11. 目录结构（安装后）</h2>
+<pre>D:\CadAssistant\CadAssistant.bundle\        （D 盘不存在时为 %APPDATA%\Autodesk\ApplicationPlugins\CadAssistant.bundle）
+  PackageContents.xml                  AutoCAD 自动加载清单（12 条命令）
+  Contents\
+    CadAssistant.Kernel.dll            C# 内核（Ribbon/命令/扫描/导出调用）
+    cadzns_measure.lsp                 长度测量辅助 LISP
+    service\cadzns_service\            Python 算量服务（service.py + engine\*.py）
+      config\mapping.json              映射配置
+    docs\用户手册.html                 本手册</pre>
+<p class="muted">桌面安装程序另将卸载程序复制到 <code>%LOCALAPPDATA%\CadAssistant\CadAssistantSetup.exe</code>，在开始菜单创建「CAD智能助手」快捷方式文件夹，并在 <code>%APPDATA%\Autodesk\ApplicationPlugins\CadAssistant.bundle</code> 建立指向实际安装目录的目录联接（AutoCAD 自动加载入口）。</p>
+
+<p class="muted">© CAD智能助手 · 2026-12-16</p>
+</body>
+</html>

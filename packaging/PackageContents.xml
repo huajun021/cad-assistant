@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage
+  SchemaVersion="1.0"
+  AppVersion="__VERSION__"
+  FriendlyVersion="__VERSION__"
+  Author="CAD智能助手"
+  Name="CAD智能助手"
+  Description="安装专业算量：桥架 / 风管 / 给排水（天正原生对象 + t3 导出图），支持证据链定位与人工改判"
+  ProductCode="{A7E1D6B2-3C4F-4F0E-9F55-0D8B1C2E7A10}"
+  UpgradeCode="{B1C2D3E4-F5A6-4B7C-8D9E-0F1A2B3C4D5E}"
+  SupportedOS="Win64">
+  <CompanyDetails Name="CAD智能助手" />
+  <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.1" SeriesMax="R26.0" />
+  <Components Description="CAD智能助手内核">
+    <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.1" SeriesMax="R26.0" />
+    <ComponentEntry AppName="CadAssistant.Kernel" Version="__VERSION__" ModuleName="./Contents/CadAssistant.Kernel.dll" LoadOnAutoCADStartup="True">
+      <Commands GroupName="CADZNS">
+        <Command Local="CADZNS_TRAY" Global="CADZNS_TRAY" />
+        <Command Local="CADZNS_DUCT" Global="CADZNS_DUCT" />
+        <Command Local="CADZNS_PLUMB" Global="CADZNS_PLUMB" />
+        <Command Local="CADZNS_ELEC" Global="CADZNS_ELEC" />
+        <Command Local="CADZNS_PANEL" Global="CADZNS_PANEL" />
+        <Command Local="CADZNS_OVERRIDE" Global="CADZNS_OVERRIDE" />
+        <Command Local="CADZNS_EVIDENCE" Global="CADZNS_EVIDENCE" />
+        <Command Local="CADZNS_INSUL" Global="CADZNS_INSUL" />
+        <Command Local="CADZNS_MAP" Global="CADZNS_MAP" />
+        <Command Local="CADZNS_CONFIG" Global="CADZNS_CONFIG" />
+        <Command Local="CADZNS_EXPORT" Global="CADZNS_EXPORT" />
+        <Command Local="CADZNS_HELP" Global="CADZNS_HELP" />
+      </Commands>
+    </ComponentEntry>
+  </Components>
+  <DisplayInAppManager>true</DisplayInAppManager>
+</ApplicationPackage>

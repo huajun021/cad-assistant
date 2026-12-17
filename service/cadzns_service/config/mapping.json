@@ -1,0 +1,9 @@
+{
+  "_说明": "算量识别映射表；规则字段支持通配符 * ?，列表顺序首个命中生效。标注/字段/块提示优先，映射只填空缺或泛称；规则加 \"override\": true 可强制覆盖。tray_style_names 为桥架 Style/Type 到国标型式(槽式/托盘式/梯式)的映射，配置规则优先于内置默认(盘式桥架->托盘式桥架)。duct_insulation 按系统/规格(spec 形如 500×200)/材质配置风管保温厚度(mm)，未配置则只提示不输出保温量。",
+  "system_names": {},
+  "pipe_material": [],
+  "valve_names": [],
+  "equipment_names": [],
+  "tray_style_names": [],
+  "duct_insulation": []
+}

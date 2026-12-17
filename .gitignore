@@ -1,0 +1,25 @@
+# Build outputs
+build/
+dist/
+**/bin/
+**/obj/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Editor / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Logs and temp files
+*.log
+*.dwl
+*.dwl2
+tmp*
+~$*
+Thumbs.db
+.DS_Store

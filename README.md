@@ -81,3 +81,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 - 只统计模型空间；最多三位小数；损耗与措施项目不计。
 - 电气暂未实现回路归属、末端设备→配电箱归属；照明/动力平面配管管径待实机样本验证。
 - 不做 GBQ7/GCCP7 等计价文件直写，仅导出 Excel/CSV/JSON。
+
+## 许可证
+
+本项目基于 [MIT License](LICENSE) 开源。
